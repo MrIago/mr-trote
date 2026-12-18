@@ -75,6 +75,8 @@ pendrive/
   dados/                          ← criada pelo programa
 ```
 
+Se o pendrive já trouxer `pendrive/dados/videos/` com vídeos (o Mister deixou dois prontos), mantenha essa pasta: eles aparecem na lista sem precisar converter.
+
 Se o ffmpeg e o yt-dlp estiverem instalados no sistema (passo 2), a pasta `ferramentas/` não é necessária: o programa usa os do sistema. Ela serve para levar o programa num pendrive para um computador que não tem nada instalado.
 
 Rode o executável com dois cliques (ou pelo terminal). Para desenvolver, dá para rodar direto do código com `cargo run`, apontando os dados para uma pasta: `MRTROTE_DIR=./dev cargo run` (no Windows PowerShell: `$env:MRTROTE_DIR="dev"; cargo run`).
