@@ -1,0 +1,63 @@
+[package]
+name = "mr-trote"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Mr. Trote: WhatsApp video calls where the other side sees a video of your choice (or themselves)."
+
+[[bin]]
+name = "mr-trote"
+path = "src/main.rs"
+
+[dependencies]
+# WhatsApp Web protocol (calls with H.264 video), pinned; the build uses the patched copy in vendor/ (below).
+whatsapp-rust = { git = "https://github.com/oxidezap/whatsapp-rust", rev = "f793a8999f6b", features = ["passkey", "voip"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "process", "io-util", "fs", "time"] }
+async-channel = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+qrcode = { version = "0.14", default-features = false }
+# The window: egui drawn by wgpu (DirectX on Windows, no OpenGL driver needed), glow as a fallback
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "wgpu", "glow", "x11", "wayland"] }
+egui = "0.38"
+# Their picture decoded here, ours encoded here while the call goes on (H.264 baseline, one slice per picture)
+openh264 = "0.9"
+# Only for the encoder's bit rate options (set while it runs), which the safe wrapper does not expose
+openh264-sys2 = { version = "0.9", default-features = false }
+cpal = "0.18"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+rfd = "0.18"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+open = "5"
+log = "0.4"
+env_logger = "0.11"
+# The packet capture of a development run implements the library's transport provider, an async trait
+async-trait = "0.1"
+
+# The library at the same rev with one change (branch mr-trote in vendor/whatsapp-rust): a picture goes out with the
+# rotation bits it is given in WhatsApp's frame info. The library always sent 0 there, and a phone turns a picture by
+# those bits, not by the turn the call announces (measured 18/12/2026: ours arrived a quarter turn off in both modes).
+# Every crate of that repository is patched, or the ones still taken from git would bring a second copy of wacore.
+[patch."https://github.com/oxidezap/whatsapp-rust"]
+whatsapp-rust = { path = "vendor/whatsapp-rust" }
+wacore = { path = "vendor/whatsapp-rust/wacore" }
+wacore-appstate = { path = "vendor/whatsapp-rust/wacore/appstate" }
+wacore-binary = { path = "vendor/whatsapp-rust/wacore/binary" }
+wacore-derive = { path = "vendor/whatsapp-rust/wacore/derive" }
+wacore-libsignal = { path = "vendor/whatsapp-rust/wacore/libsignal" }
+wacore-noise = { path = "vendor/whatsapp-rust/wacore/noise" }
+waproto = { path = "vendor/whatsapp-rust/waproto" }
+whatsapp-rust-sqlite-storage = { path = "vendor/whatsapp-rust/storages/sqlite-storage" }
+whatsapp-rust-tokio-transport = { path = "vendor/whatsapp-rust/transports/tokio-transport" }
+whatsapp-rust-ureq-http-client = { path = "vendor/whatsapp-rust/http_clients/ureq-client" }
+
+# Development builds still run the call's crypto and the decoders fast enough to judge a call
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+strip = true

@@ -1,0 +1,12 @@
+target/
+# Everything personal stays out: the WhatsApp session, the videos, the recordings, the captures
+dados/
+dev/
+pendrive/
+ferramentas/
+*.log
+# Local test machine and old references
+vm/
+referencia-13-11/
+# The patched library's own git history (branch mr-trote), kept locally only
+vendor/whatsapp-rust/.git-mr-trote/
